@@ -1,0 +1,19 @@
+{
+  "description": "Single-sample Bayesian calibration on Run 1 with a-priori physical growth bounds (gtop in [5e-5, 1e-3], gbot in [1e-5, 3e-4]), full orthotropy domain [-1, 1], fixed Voce hardening, and 2d (8-LHS) initial design; Runs 2 and 3 are held-out validation cases.",
+  "active": {
+    "gtop": {"bounds": [5e-05, 0.001], "scale": "log"},
+    "gbot": {"bounds": [1e-05, 0.0003], "scale": "log"},
+    "ortho_top": {"bounds": [-1.0, 1.0], "scale": "linear"},
+    "ortho_bottom": {"bounds": [-1.0, 1.0], "scale": "linear"}
+  },
+  "fixed": {"beta": 0.2231435513142097, "floor": 0.0},
+  "calibration_cases": ["calibration/configs/run1.json"],
+  "validation_cases": ["calibration/configs/run2.json", "calibration/configs/run3.json"],
+  "init_points": 8,
+  "bo_evals": 40,
+  "batch_size": 4,
+  "seed": 2026,
+  "early_stop_start_wave": 12,
+  "early_stop_window_waves": 6,
+  "early_stop_rel_tol": 0.005
+}

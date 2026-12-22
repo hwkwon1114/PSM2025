@@ -168,7 +168,6 @@ struct BoundaryConditionsData
     {
         return clampedEdgeNormalsIndices;
     }
-    
 };
 
 #endif /* BoundaryConditionsData_hpp */

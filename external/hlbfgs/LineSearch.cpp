@@ -22,7 +22,7 @@
 	static bool stage1;
 	static double width1, ftest1;
 	static bool brackt;
-	static double dginit, dgtest;
+	static double dginit, dg_armijo;
 
 	/* Parameter adjustments */
 	--rkeep;
@@ -36,7 +36,7 @@
 	dg = rkeep[14];
 	dginit = rkeep[15];
 	dgm = rkeep[16];
-	dgtest = rkeep[17];
+	dg_armijo = rkeep[17];
 	dgx = rkeep[18];
 	dgxm = rkeep[19];
 	dgy = rkeep[20];
@@ -76,7 +76,7 @@
 	stage1 = true;
 	*nfev = 0;
 	finit = *f;
-	dgtest = *ftol * dginit;
+	dg_armijo = *ftol * dginit;
 	width = *stpmax - *stpmin;
 	width1 = width / .5;
 	std::copy(&x[1], &x[*n + 1], &wa[1]);
@@ -110,16 +110,16 @@ L30: if (brackt)
 L45: *info = 0;
 	 ++(*nfev);
 	 dg = HLBFGS_DDOT(*n, &g[1], &s[1]);
-	 ftest1 = finit + *stp * dgtest;
+	 ftest1 = finit + *stp * dg_armijo;
 	 if ((brackt && (*stp <= stmin || *stp >= stmax)) || infoc == 0)
 	 {
 		 *info = 6;
 	 }
-	 if (*stp == *stpmax && *f <= ftest1 && dg <= dgtest)
+	 if (*stp == *stpmax && *f <= ftest1 && dg <= dg_armijo)
 	 {
 		 *info = 5;
 	 }
-	 if (*stp == *stpmin && (*f > ftest1 || dg >= dgtest))
+	 if (*stp == *stpmin && (*f > ftest1 || dg >= dg_armijo))
 	 {
 		 *info = 4;
 	 }
@@ -160,18 +160,18 @@ L45: *info = 0;
 	 }
 	 if (stage1 && *f <= fx && *f > ftest1)
 	 {
-		 fm = *f - *stp * dgtest;
-		 fxm = fx - stx * dgtest;
-		 fym = fy - sty * dgtest;
-		 dgm = dg - dgtest;
-		 dgxm = dgx - dgtest;
-		 dgym = dgy - dgtest;
+		 fm = *f - *stp * dg_armijo;
+		 fxm = fx - stx * dg_armijo;
+		 fym = fy - sty * dg_armijo;
+		 dgm = dg - dg_armijo;
+		 dgxm = dgx - dg_armijo;
+		 dgym = dgy - dg_armijo;
 		 MCSTEP(&stx, &fxm, &dgxm, &sty, &fym, &dgym, stp, &fm, &dgm, &brackt,
 			 &stmin, &stmax, &infoc);
-		 fx = fxm + stx * dgtest;
-		 fy = fym + sty * dgtest;
-		 dgx = dgxm + dgtest;
-		 dgy = dgym + dgtest;
+		 fx = fxm + stx * dg_armijo;
+		 fy = fym + sty * dg_armijo;
+		 dgx = dgxm + dg_armijo;
+		 dgy = dgym + dg_armijo;
 	 }
 	 else
 	 {
@@ -191,7 +191,7 @@ L45: *info = 0;
 L1010: rkeep[14] = dg;
 	 rkeep[15] = dginit;
 	 rkeep[16] = dgm;
-	 rkeep[17] = dgtest;
+	 rkeep[17] = dg_armijo;
 	 rkeep[18] = dgx;
 	 rkeep[19] = dgxm;
 	 rkeep[20] = dgy;

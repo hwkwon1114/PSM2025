@@ -1,0 +1,7 @@
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+vtk>=9.2
+torch>=2.2
+gpytorch>=1.11
+botorch>=0.11

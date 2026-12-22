@@ -1,0 +1,26 @@
+# Non-Euclidean bilayer DDG shell solver (bin/shell) + Bayesian calibration base
+# dependencies, for Linux x86_64/aarch64 and macOS (Intel or Apple Silicon).
+# Everything comes from conda-forge, including the compilers.
+# For Bayesian calibration, also install calibration/requirements.txt.
+name: psm2025-zigzag
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  # build toolchain (gcc/g++ on Linux, clang/clang++ on macOS)
+  - c-compiler
+  - cxx-compiler
+  - cmake>=3.24
+  - ninja
+  - git                  # CMake downloads libigl
+  - pkg-config
+  # C++ libraries
+  - eigen=3.4            # Eigen 5.x (conda-forge default since 2025) is rejected by find_package(Eigen3 3.3)
+  - suitesparse          # CHOLMOD sparse Cholesky
+  - nlohmann_json>=3.11
+  - vtk>=9.2
+  - llvm-openmp          # OpenMP runtime for clang on macOS (harmless on Linux)
+  # Python core (evaluation & target preparation)
+  - numpy>=1.24
+  - scipy>=1.10
+  - matplotlib>=3.7

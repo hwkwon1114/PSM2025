@@ -64,13 +64,7 @@ struct ExtendedTriangleInfo
     
     std::array<ExtendedTriangleInfo *, 3> other_faces;
     Eigen::Vector3i other_face_edge_idx;
-    
-    template<int vidx>
-    Eigen::Matrix3d get_gradv_normal() const
-    {
-        const int vidx_plus = (vidx + 1)%3;
-        return 1.0/height(vidx_plus) * edge_normals.col(vidx_plus) * face_normal.transpose();
-    }
+    const ExtendedTriangleInfo * topology_base_ptr = nullptr;
     
     EIGEN_MAKE_ALIGNED_OPERATOR_NEW // https://eigen.tuxfamily.org/dox/group__TopicStructHavingEigenMembers.html
     
@@ -96,30 +90,6 @@ struct ExtendedTriangleInfo
         
         return height(hidx)/height((vidx+1)%3) * cosGamma(gammaidx) * edge_normals.col(hidx);
     }
-    
-/*
-    void get_gradv_height0(Eigen::Vector3d & gradv0, Eigen::Vector3d & gradv1, Eigen::Vector3d & gradv2) const
-    {
-        gradv0 =  height(0)/height(1) * cosGamma(2) * edge_normals.col(0);
-        gradv1 =  height(0)/height(2) * cosGamma(1) * edge_normals.col(0);
-        gradv2 = -edge_normals.col(0);
-    }
-    
-    void get_gradv_height1(Eigen::Vector3d & gradv0, Eigen::Vector3d & gradv1, Eigen::Vector3d & gradv2) const
-    {
-        gradv0 = -edge_normals.col(1);
-        gradv1 =  height(1)/height(2) * cosGamma(0) * edge_normals.col(1);
-        gradv2 =  height(1)/height(0) * cosGamma(2) * edge_normals.col(1);
-    }
-    
-    void get_gradv_height2(Eigen::Vector3d & gradv0, Eigen::Vector3d & gradv1, Eigen::Vector3d & gradv2) const
-    {
-        gradv0 =  height(2)/height(1) * cosGamma(0) * edge_normals.col(2);
-        gradv1 = -edge_normals.col(2);
-        gradv2 =  height(2)/height(0) * cosGamma(1) * edge_normals.col(2);
-    }
-*/
-    
     
     template<int eidx>
     bool get_gradv_theta(Eigen::Vector3d & gradv0, Eigen::Vector3d & gradv1, Eigen::Vector3d & gradv2, Eigen::Vector3d & other_gradv2, int & other_vidx) const
@@ -202,12 +172,6 @@ struct ExtendedTriangleInfo
         return (v0 + v1 + v2)/3.0;
     }
     
-    template<int vidx>
-    Eigen::Vector3d computeGradFaceCenter() const
-    {
-        return 1.0/3.0*Eigen::Vector3d::Constant(1);
-    }
-    
     Eigen::Vector3d computeFaceNormalFromDirectors() const
     {
         const Eigen::Vector3d midedge_e0 = std::cos(alpha(0))*face_normal + std::sin(alpha(0))*edge_normals.col(0);
@@ -271,19 +235,22 @@ struct ExtendedTriangleInfo
         const Real s_alpha_e0 = std::sin(alpha(0));
         const Real s_alpha_e1 = std::sin(alpha(1));
         const Real s_alpha_e2 = std::sin(alpha(2));
+        const Real c_alpha_e0 = std::cos(alpha(0));
+        const Real c_alpha_e1 = std::cos(alpha(1));
+        const Real c_alpha_e2 = std::cos(alpha(2));
         
         QuadraticFormGradientData gradSecondFF;
         
         // gradient with respect to edge directors
-        gradSecondFF.gradphi_e0_11 = -2*height(0)*std::cos(alpha(0))*sign(0);
-        gradSecondFF.gradphi_e0_12 = +2*height(0)*std::cos(alpha(0))*sign(0);
-        gradSecondFF.gradphi_e0_22 = -2*height(0)*std::cos(alpha(0))*sign(0);
+        gradSecondFF.gradphi_e0_11 = -2*height(0)*c_alpha_e0*sign(0);
+        gradSecondFF.gradphi_e0_12 = +2*height(0)*c_alpha_e0*sign(0);
+        gradSecondFF.gradphi_e0_22 = -2*height(0)*c_alpha_e0*sign(0);
         
         gradSecondFF.gradphi_e1_11 =  0.0;
         gradSecondFF.gradphi_e1_12 =  0.0;
-        gradSecondFF.gradphi_e1_22 = -2*height(1)*std::cos(alpha(1))*sign(1);
+        gradSecondFF.gradphi_e1_22 = -2*height(1)*c_alpha_e1*sign(1);
         
-        gradSecondFF.gradphi_e2_11 = -2*height(2)*std::cos(alpha(2))*sign(2);
+        gradSecondFF.gradphi_e2_11 = -2*height(2)*c_alpha_e2*sign(2);
         gradSecondFF.gradphi_e2_12 =  0.0;
         gradSecondFF.gradphi_e2_22 =  0.0;
      
@@ -312,9 +279,9 @@ struct ExtendedTriangleInfo
         gradSecondFF.isInterior_e2 = get_gradv_theta<2>(gradv0_theta_e2, gradv1_theta_e2, gradv2_theta_e2, gradv_other_theta_e2, gradSecondFF.idx_v_other_e2);
         
         // gradient of the bform entries
-        const Real h0_cos_alpha0 = height(0)*std::cos(alpha(0));
-        const Real h1_cos_alpha1 = height(1)*std::cos(alpha(1));
-        const Real h2_cos_alpha2 = height(2)*std::cos(alpha(2));
+        const Real h0_cos_alpha0 = height(0)*c_alpha_e0;
+        const Real h1_cos_alpha1 = height(1)*c_alpha_e1;
+        const Real h2_cos_alpha2 = height(2)*c_alpha_e2;
         
         const Eigen::Vector3d gradv0_n2_dot_e1 = (e2_clamped ? Eigen::Vector3d::Zero() : Eigen::Vector3d(gradv0_h2*s_alpha_e2 + 0.5*h2_cos_alpha2*gradv0_theta_e2));
         const Eigen::Vector3d gradv1_n2_dot_e1 = (e2_clamped ? Eigen::Vector3d(-clamped_normal_e2) : Eigen::Vector3d(gradv1_h2*s_alpha_e2 + 0.5*h2_cos_alpha2*gradv1_theta_e2));

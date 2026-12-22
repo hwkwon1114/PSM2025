@@ -33,6 +33,15 @@ struct EnergyHelper_Parametric
     area(0.5*std::sqrt(aform_bar.determinant()))
     {
     }
+
+    EnergyHelper_Parametric(const Material_Isotropic & matprop, const Eigen::Matrix2d & aform_bar, const Eigen::Matrix2d & aform_bar_inv, const Real area):
+    material_prefac_1(matprop.getStVenantFactor1()),
+    material_prefac_2(matprop.getStVenantFactor2()),
+    aform_bar(aform_bar),
+    aform_bar_inv(aform_bar_inv),
+    area(area)
+    {
+    }
 };
 
 struct StrainData
@@ -401,15 +410,13 @@ struct SaintVenantEnergyData_WithGradient_Bilayer : SaintVenantEnergyData_WithGr
 };
 
 template<bool withGradient, typename tMaterialType, MeshLayer layer>
-struct SaintVenantEnergy : std::conditional<withGradient,
-typename std::conditional<layer == single, SaintVenantEnergyData_WithGradient, SaintVenantEnergyData_WithGradient_Bilayer>::type, SaintVenantEnergyData>::type
+struct SaintVenantEnergy : std::conditional<withGradient, SaintVenantEnergyData_WithGradient_Bilayer, SaintVenantEnergyData>::type
 {
 };
 
 
 template<bool withGradient, MeshLayer layer>
-struct SaintVenantEnergy<withGradient, Material_Isotropic, layer> : std::conditional<withGradient,
-typename std::conditional<layer == single, SaintVenantEnergyData_WithGradient, SaintVenantEnergyData_WithGradient_Bilayer>::type, SaintVenantEnergyData>::type
+struct SaintVenantEnergy<withGradient, Material_Isotropic, layer> : std::conditional<withGradient, SaintVenantEnergyData_WithGradient_Bilayer, SaintVenantEnergyData>::type
 {
     const Real h_aa, h_bb, h_ab;
     EnergyHelper_Parametric helper;
@@ -426,16 +433,16 @@ typename std::conditional<layer == single, SaintVenantEnergyData_WithGradient, S
     
     static Real compute_h_aa(const Real thickness) // static because it has to be there before class is constructed
     {
-        return (layer == single ? 1.0 : 0.5)*thickness/4.0;
+        return 0.5*thickness/4.0;
     }
     static Real compute_h_bb(const Real thickness)
     {
-        return (layer == single ? 1.0 : 0.5)*std::pow(thickness,3)/12;
+        return 0.5*std::pow(thickness,3)/12;
     }
     
     static Real compute_h_ab(const Real thickness)
     {
-        return (layer == single ? 0.0 : (layer == bottom ? +1.0 : -1.0))*std::pow(thickness,2)/8.0;
+        return (layer == bottom ? +1.0 : -1.0)*std::pow(thickness,2)/8.0;
     }
     
     SaintVenantEnergy(const Material_Isotropic & mat_prop_in, const Eigen::Matrix2d & aform_bar_in, const ExtendedTriangleInfo & info_in):
@@ -465,18 +472,30 @@ typename std::conditional<layer == single, SaintVenantEnergyData_WithGradient, S
     energydata_bending(helper, straindata_bending),
     energydata_bilayer(helper, energydata_stretching, energydata_bending)
     {}
+
+    SaintVenantEnergy(const Material_Isotropic & mat_prop_in, const Eigen::Matrix2d & aform_bar_in, const Eigen::Matrix2d & aform_bar_inv_in, const Real area_in, const Eigen::Matrix2d & bform_bar_in, const FirstFundamentalForm<withGradient> & firstFF_in, const SecondFundamentalForm<withGradient> & secondFF_in):
+    h_aa(compute_h_aa(mat_prop_in.getThickness())),
+    h_bb(compute_h_bb(mat_prop_in.getThickness())),
+    h_ab(compute_h_ab(mat_prop_in.getThickness())),
+    helper(mat_prop_in, aform_bar_in, aform_bar_inv_in, area_in),
+    straindata_stretching(helper, firstFF_in),
+    straindata_bending(helper, bform_bar_in, secondFF_in),
+    energydata_stretching(helper, straindata_stretching),
+    energydata_bending(helper, straindata_bending),
+    energydata_bilayer(helper, energydata_stretching, energydata_bending)
+    {}
     
     void compute()
     {
         // compute the strains
         energydata_stretching.compute();
         energydata_bending.compute();
-        if(layer != single) energydata_bilayer.compute();
+        energydata_bilayer.compute();
         
         // evaluate the energy (area factor inside evaluateNorm)
         this->stretching_energy = h_aa * energydata_stretching.evaluateMaterialNorm();
         this->bending_energy = h_bb * energydata_bending.evaluateMaterialNorm();
-        if(layer != single) this->mixed_energy_ab = h_ab * energydata_bilayer.evaluateMaterialNorm();
+        this->mixed_energy_ab = h_ab * energydata_bilayer.evaluateMaterialNorm();
     }
     
     // conditional gradient function for single and bilayer
@@ -505,15 +524,7 @@ typename std::conditional<layer == single, SaintVenantEnergyData_WithGradient, S
         this->gradphi_e2_bb = h_bb * energydata_bending.evaluateGradMaterialNormPhi(2);
     }
     
-    // conditional gradient function for single layer only
-    template<bool U = withGradient, MeshLayer L = layer> typename std::enable_if<U && L==single, void>::type
-    compute_gradients()
-    {
-        compute_gradients_single();
-    }
-    
-    // conditional gradient function for bilayer only
-    template<bool U = withGradient, MeshLayer L = layer> typename std::enable_if<U && L!=single, void>::type
+    template<bool U = withGradient> typename std::enable_if<U, void>::type
     compute_gradients()
     {
         compute_gradients_single();
