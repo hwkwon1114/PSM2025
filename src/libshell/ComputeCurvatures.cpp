@@ -8,33 +8,23 @@
 
 #include "ComputeCurvatures.hpp"
 #include "ExtendedTriangleInfo.hpp"
+#include "Mesh.hpp"
 
 template<typename tMesh>
 void ComputeCurvatures<tMesh>::compute(const tMesh & mesh, Eigen::VectorXd & gauss, Eigen::VectorXd & mean) const
 {
-    // get current state quantities
     const int nFaces = mesh.getNumberOfFaces();
     const auto & currentState = mesh.getCurrentConfiguration();
-    
-    for(int i=0;i<nFaces;++i)
+
+    for(int i = 0; i < nFaces; ++i)
     {
         const ExtendedTriangleInfo & info = currentState.getTriangleInfo(i);
-        
         const Eigen::Matrix2d aform = info.computeFirstFundamentalForm();
         const Eigen::Matrix2d bform = info.computeSecondFundamentalForm();
-        
         const Eigen::Matrix2d shapeOp = aform.inverse() * bform;
-        
-        const Real gauss_curv = shapeOp.determinant();
-        const Real mean_curv = 0.5*shapeOp.trace();
-        
-        gauss(i) = gauss_curv;
-        mean(i) = mean_curv;
+        gauss(i) = shapeOp.determinant();
+        mean(i) = 0.5 * shapeOp.trace();
     }
 }
 
-
-#include "Mesh.hpp"
-template class ComputeCurvatures<Mesh>;
 template class ComputeCurvatures<BilayerMesh>;
-

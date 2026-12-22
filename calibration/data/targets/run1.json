@@ -1,0 +1,76 @@
+{
+  "case_id": "run1",
+  "target_sha256": "00d64e18d28eab6c7254d674af8424d169cac3672abaa2bcf072cab59673a348",
+  "units": "mm",
+  "unique_vertices": 2471750,
+  "accepted_points": 14504,
+  "robust_scan_extents_mm": [
+    197.6094373621238,
+    295.4793186408243
+  ],
+  "coverage_fraction_approx": 1.0,
+  "transform": {
+    "origin_scanner_mm": [
+      419.33323669433594,
+      -57.381181716918945,
+      -153.6219024658203
+    ],
+    "basis_columns": [
+      [
+        -0.99229234893452,
+        -0.1226977642614524,
+        0.017353757266191188
+      ],
+      [
+        -0.12277098226406499,
+        0.9924298222214456,
+        -0.003214635193380169
+      ],
+      [
+        -0.01682795768741631,
+        -0.005320395732549228,
+        -0.9998442444847697
+      ]
+    ],
+    "shift_local_mm": [
+      -4.522114978646783,
+      -2.7067985285461873,
+      -0.13147835321514006
+    ],
+    "formula": "(scanner_mm-origin) @ basis_columns - shift_local_mm"
+  },
+  "orientation": {
+    "basis_columns": [
+      [
+        -0.99229234893452,
+        -0.1226977642614524,
+        0.017353757266191188
+      ],
+      [
+        -0.12277098226406499,
+        0.9924298222214456,
+        -0.003214635193380169
+      ],
+      [
+        -0.01682795768741631,
+        -0.005320395732549228,
+        -0.9998442444847697
+      ]
+    ],
+    "flip_z": false,
+    "flip_xy": false
+  },
+  "preprocess": {
+    "spacing_mm": 2,
+    "edge_inset_mm": 2,
+    "z_outlier_floor_mm": 20,
+    "max_cell_z_mad_mm": 0.5,
+    "min_points": 1000
+  },
+  "sheet_size_mm": [
+    200,
+    300
+  ],
+  "scan_scale_to_mm": 1,
+  "note": "Downsampled 2 mm-binned experimental top-surface scan point cloud aligned to the material reference frame."
+}

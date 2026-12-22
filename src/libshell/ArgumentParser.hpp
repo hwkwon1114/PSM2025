@@ -151,13 +151,6 @@ public:
         saveDefaults = true;
     }
     
-    void print_options() const
-    {
-        for(const auto & it : arguments_map)
-            printf("%s %s ",it.first.data(), it.second.data());
-        printf("\n");
-    }
-    
     void save_options()
     {
         FILE * f = getFileHandle();
@@ -178,14 +171,8 @@ public:
 
 class ArgumentParser : public Parser
 {
-private:
-    
-    const int parse_argc;
-    const char** parse_argv;
-    
 public:
-    
-    ArgumentParser(const int argc, const char ** argv) : Parser(),parse_argc(argc), parse_argv(argv)
+    ArgumentParser(const int argc, const char ** argv) : Parser()
     {
         // loop over the arguments
         for (int i=1; i<argc; i++)
@@ -208,68 +195,6 @@ public:
         }
         
         if(verbose) printf("found %ld arguments of %d\n",arguments_map.size(),argc);
-    }
-    
-    int getargc() const
-    {
-        return parse_argc;
-    }
-    
-    const char** getargv() const
-    {
-        return parse_argv;
-    }
-};
-
-
-class StringParser: public Parser
-{
-    // Can call this parser with a string of arguments like
-    // std::string testString = "arg1=val1 arg2=val2 arg3=val3";
-    // StringParser parser(testString);
-    // std::cout << "arg1 = " << parser("-arg1").asString() << std::endl;
-    
-protected:
-    
-    // trim methods from stackoverflow
-    
-    // trim from start
-    inline std::string &ltrim(std::string &s) {
-        s.erase(s.begin(), std::find_if(s.begin(), s.end(),
-            [](unsigned char ch) { return !std::isspace(ch); }));
-        return s;
-    }
-    
-    // trim from end
-    inline std::string &rtrim(std::string &s) {
-        s.erase(std::find_if(s.rbegin(), s.rend(),
-            [](unsigned char ch) { return !std::isspace(ch); }).base(), s.end());
-        return s;
-    }
-    
-    // trim from both ends
-    inline std::string &trim(std::string &s) {
-        return ltrim(rtrim(s));
-    }
-    
-public:
-    
-    StringParser(std::string & input):
-    Parser()
-    {
-        std::string key,value;
-        std::istringstream iss(input);
-        
-        while( std::getline(iss, key, '=') )
-        {
-            if( std::getline(iss, value, ' ') )
-            {
-                // add "-" because then we can use the same code for parsing factory as command lines
-                arguments_map["-"+trim(key)] = trim(value);
-            }
-        }
-        
-        set_verbosity(false);
     }
 };
 

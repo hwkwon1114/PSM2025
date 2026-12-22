@@ -1,60 +1,54 @@
 //
 //  main.cpp
-//  Elasticity
-//
-//  Created by Wim van Rees on 2/15/16.
-//  Copyright © 2016 Wim van Rees. All rights reserved.
+//  Bilayer discrete-shell equilibrium simulator.
+//  Licensed under the BSD 3-Clause License (see LICENSE).
 //
 
 #include "common.hpp"
 #include "ArgumentParser.hpp"
 #include "Sim.hpp"
+#include "Sim_Bilayer_Growth.hpp"
 
-#include "Sim_IOops.hpp"
-#include "Sim_Bilayer_4DFilaments.hpp"
-#include "Sim_MonoLayer_Growth.hpp"
+#include <filesystem>
+namespace fs = std::filesystem;
 
-
-#ifdef USETBB
-#include "tbb/task_scheduler_init.h"
-#endif
-
-int main(int argc,  const char ** argv)
+int main(int argc, const char ** argv)
 {
-#ifdef USETBB
-    const int num_threads = tbb::task_scheduler_init::default_num_threads();
-    tbb::task_scheduler_init init(num_threads);
-    std::cout << "Starting TBB with " << num_threads << " threads " << std::endl;
-#endif
-    
     BaseSim * sim = nullptr;
-    
-    ArgumentParser parser(argc,argv);
+
+    ArgumentParser parser(argc, argv);
+
+    // ---- out_dir: create and switch working directory early ----
+    const std::string out_dir_str = parser.parse<std::string>("-out_dir", ".");
+    if(!out_dir_str.empty() && out_dir_str != ".")
+    {
+        fs::path base = fs::current_path();
+        fs::path outp(out_dir_str);
+        if(!outp.is_absolute()) outp = base / outp;
+
+        fs::create_directories(outp);
+        fs::current_path(outp);
+
+        std::cout << "[I] out_dir = " << fs::current_path() << std::endl;
+    }
 
     const std::string simCase = parser.parse<std::string>("-sim", "");
 
-    if(simCase == "IO")
-        sim = new Sim_IOops(parser);
-    else if(simCase == "bilayer_4dfilaments")
-        sim = new Sim_Bilayer_4DFilaments(parser);
-    else if(simCase == "monolayer_growth")
-        sim = new Sim_MonoLayer_Growth(parser);
+    if(simCase == "bilayer_growth")
+        sim = new Sim_Bilayer_Growth(parser);
     else
     {
-        std::cout << "No valid sim case defined. Options are \n";
-        std::cout << "\t -sim IO\n";
-        std::cout << "\t -sim bilayer_4dfilaments\n";
-        std::cout << "\t -sim monolayer_growth\n";
-
-        helpers::catastrophe("sim case does not exist",__FILE__,__LINE__);
+        std::cout << "No valid sim case defined. Options are:\n";
+        std::cout << "\t -sim bilayer_growth\n";
+        helpers::catastrophe("sim case does not exist", __FILE__, __LINE__);
     }
-    
+
     sim->init();
     sim->run();
-    
+
     delete sim;
 
     parser.finalize();
-    
+
     return 0;
 }
