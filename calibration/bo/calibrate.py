@@ -199,9 +199,11 @@ def main():
     args = parser.parse_args()
 
     spec = json.loads(args.config.read_text())
-    n_init = args.init_points or spec['init_points']
+    n_init = spec['init_points'] if args.init_points is None else args.init_points
     n_bo = spec['bo_evals'] if args.bo_evals is None else args.bo_evals
-    q = args.batch_size or spec['batch_size']
+    q = spec['batch_size'] if args.batch_size is None else args.batch_size
+    if n_init < 1 or n_bo < 0 or q < 1:
+        raise ValueError('init_points and batch_size must be >= 1 and bo_evals >= 0')
     seed = int(spec['seed'])
     space = ParameterSpace(spec['active'], spec['fixed'])
     calibration_cases = [ROOT / c for c in spec['calibration_cases']]

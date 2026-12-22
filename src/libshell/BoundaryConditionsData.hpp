@@ -11,6 +11,8 @@
 
 #include "common.hpp"
 #include "TopologyData.hpp"
+#include <functional>
+#include <map>
 
 struct BoundaryConditionsData
 {
@@ -58,6 +60,7 @@ struct BoundaryConditionsData
         // allocate memory
         clampedEdgeNormals.resize(cnt,3);
         clampedEdgeNormals.setZero();
+        clampedEdgeNormalsIndices.clear();
 
         // fill arrays
         cnt=0;

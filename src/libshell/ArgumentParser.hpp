@@ -10,10 +10,13 @@
 #define ArgumentParser_hpp
 
 
+#include "common.hpp"
+#include <cstdlib>
 #include <iostream>
 #include <cstring>
 #include <map>
 #include <sstream>
+#include <string>
 #include <ctype.h>
 
 // ==== helper methods : convert string to type (and specializations for string and bool) ===== //

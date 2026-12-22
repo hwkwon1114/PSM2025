@@ -58,19 +58,26 @@ def termination_evidence(code, cwd):
     row = dict(re.findall(r'(\w+)=([^\s]+)', reports[-1]))
     recognized = (
         'time_cap',
+        'iteration_cap',
+        'evaluation_cap',
+        'hessian_cap',
         'indefinite_curvature',
         'newton_stagnation',
-        'hessian_cap',
         'line_search_failed',
-        'nonfinite_state',
-        'max_attempts',
+        'regularization_failed',
+        'linear_solve_failed',
+        'non_descent',
+        'verification_failed',
+        'evaluator_exception',
     )
     try:
         status = row['status']
         if (status not in recognized or row['accepted'] != '0' or
                 not all(np.isfinite(float(row[k])) for k in ('energy', 'gradient')) or
                 float(row['gradient']) < 0 or
-                any(int(row[k]) < 1 for k in ('total_attempts', 'total_evaluations', 'total_hessians')) or
+                int(row['total_attempts']) < 1 or
+                int(row['total_evaluations']) < 1 or
+                int(row['total_hessians']) < 0 or
                 not any(line.startswith('  what():  zigzag_sequence: equilibrium corrector failed at cycle ')
                         for line in lines[-3:])):
             return evidence
@@ -118,7 +125,6 @@ def command(config, case, sequence_path):
         '-h_total': config['sheet']['thickness_mm'] / 1000.0,
         '-growth_type': 'zigzag_sequence',
         '-nsteps': 1,
-        '-cycle_write_state': False,
     })
     result = list(solver.get('command_prefix', [])) + [str(resolve(solver['executable']))]
     for key, value in args.items():

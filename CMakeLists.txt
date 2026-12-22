@@ -11,10 +11,12 @@ if(NOT CMAKE_RANLIB AND CMAKE_CXX_COMPILER_RANLIB)
 endif()
 
 # Suppress deprecation warnings emitted by third-party external subprojects
+if(POLICY CMP0144)
+    cmake_policy(SET CMP0144 NEW)
+endif()
 if(POLICY CMP0218)
     cmake_policy(SET CMP0218 OLD)
 endif()
-set(CMAKE_WARN_DEPRECATED OFF)
 set(CMAKE_WARN_DEPRECATED OFF CACHE BOOL "" FORCE)
 
 # Location of additional cmake modules
@@ -88,7 +90,7 @@ file(GLOB SOURCES_HLBFGS CONFIGURE_DEPENDS "${EXT_PROJECTS_DIR}/hlbfgs/*.cpp")
 # Sim_Bilayer_Growth: -O2 compile option to keep memory modest during compilation
 set_source_files_properties(
     "${SRC_DIR}/simulations/Sim_Bilayer_Growth.cpp"
-    PROPERTIES COMPILE_OPTIONS "-O2"
+    PROPERTIES COMPILE_OPTIONS "$<$<NOT:$<CONFIG:Debug>>:-O2>"
 )
 
 # ------------------------------------------------------------
@@ -230,24 +232,17 @@ message(STATUS "LIBIGL available in: ${libigl_SOURCE_DIR}")
 target_include_directories(libshell SYSTEM PUBLIC ${libigl_SOURCE_DIR}/include)
 
 # VTK (required for VTP mesh IO)
-find_package(VTK REQUIRED COMPONENTS CommonCore CommonDataModel RenderingCore FiltersCore FiltersSources IOXML)
-if(VTK_FOUND)
-    message(STATUS "Found VTK in: ${VTK_DIR}")
-    target_compile_definitions(libshell PUBLIC USEVTK)
-    if(VTK_MAJOR_VERSION VERSION_LESS "8.9.0")
-        include(${VTK_USE_FILE})
-        target_link_libraries(libshell PUBLIC ${VTK_LIBRARIES})
-    else()
-        message(STATUS "Importing CMake targets from VTK build.")
-        target_link_libraries(libshell PUBLIC
-            VTK::CommonCore
-            VTK::CommonDataModel
-            VTK::RenderingCore
-            VTK::FiltersCore
-            VTK::FiltersSources
-            VTK::IOXML
-        )
-    endif()
+find_package(VTK REQUIRED COMPONENTS CommonCore CommonDataModel IOXML)
+message(STATUS "Found VTK in: ${VTK_DIR}")
+target_compile_definitions(libshell PUBLIC USEVTK)
+if(VTK_MAJOR_VERSION VERSION_LESS "8.9.0")
+    include(${VTK_USE_FILE})
+    target_link_libraries(libshell PUBLIC ${VTK_LIBRARIES})
 else()
-    message(STATUS "Did not find VTK - compiling without")
+    message(STATUS "Importing CMake targets from VTK build.")
+    target_link_libraries(libshell PUBLIC
+        VTK::CommonCore
+        VTK::CommonDataModel
+        VTK::IOXML
+    )
 endif()

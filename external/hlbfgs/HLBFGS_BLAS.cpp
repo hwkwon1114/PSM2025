@@ -31,7 +31,7 @@
 
 double HLBFGS_DDOT(const int n, const double *x, const double *y)
 {
-#ifdef HBLFGS_EIGEN
+#ifdef HLBFGS_EIGEN
     Eigen::Map<const Eigen::VectorXd> xv(x, n);
     Eigen::Map<const Eigen::VectorXd> yv(y, n);
     const double result = xv.dot(yv);
@@ -51,7 +51,7 @@ double HLBFGS_DDOT(const int n, const double *x, const double *y)
 
 void HLBFGS_DAXPY(const int n, const double alpha, const double *x, double *y)
 {
-#ifdef HBLFGS_EIGEN
+#ifdef HLBFGS_EIGEN
     Eigen::Map<const Eigen::VectorXd> xv(x, n);
     Eigen::Map<Eigen::VectorXd> yv(y, n);
     yv += alpha*xv;
@@ -69,7 +69,7 @@ void HLBFGS_DAXPY(const int n, const double alpha, const double *x, double *y)
 
 double HLBFGS_DNRM2(const int n, const double *x)
 {
-#ifdef HBLFGS_EIGEN
+#ifdef HLBFGS_EIGEN
     Eigen::Map<const Eigen::VectorXd> xv(x, n);
     const double result = xv.norm();
 #else
@@ -89,7 +89,7 @@ double HLBFGS_DNRM2(const int n, const double *x)
 
 void HLBFGS_DSCAL(const int n, const double a, double *x)
 {
-#ifdef HBLFGS_EIGEN
+#ifdef HLBFGS_EIGEN
     Eigen::Map<Eigen::VectorXd> xv(x, n);
     xv *= a;
 #else

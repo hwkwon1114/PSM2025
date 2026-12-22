@@ -2,7 +2,6 @@
 import argparse
 import json
 import sys
-from pathlib import Path
 from .common import resolve, load_config, initial_parameters
 from .prepare import prepare_case
 from .runner import Evaluator
@@ -42,7 +41,7 @@ def main():
         print(json.dumps(metas[0] if len(metas) == 1 else metas, indent=2))
         return 0
 
-    values = json.loads(Path(args.parameters).read_text()) if args.parameters else initial_parameters(c)
+    values = json.loads(resolve(args.parameters).read_text()) if args.parameters else initial_parameters(c)
     rec = Evaluator(c).evaluate_parameters(values)
     print(json.dumps(rec, indent=2))
     return 0 if rec.get('valid') else 1

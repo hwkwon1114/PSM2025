@@ -8,6 +8,7 @@
 #include <Eigen/Dense>
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -60,7 +61,7 @@ struct Params {
     bool reverse_traversal = false;
 };
 
-inline double deg2rad(double deg) { return deg * M_PI / 180.0; }
+inline double deg2rad(double deg) { return deg * std::numbers::pi / 180.0; }
 
 inline Eigen::Matrix2d rot2d(double ang_rad)
 {
@@ -73,9 +74,9 @@ inline Eigen::Matrix2d rot2d(double ang_rad)
 }
 
 inline double normalize_angle_pi(double a) {
-    while (a <= -M_PI) a += 2.0 * M_PI;
-    while (a >   M_PI) a -= 2.0 * M_PI;
-    if (a < 0.0) a += M_PI;
+    while (a <= -std::numbers::pi) a += 2.0 * std::numbers::pi;
+    while (a >   std::numbers::pi) a -= 2.0 * std::numbers::pi;
+    if (a < 0.0) a += std::numbers::pi;
     return a;
 }
 
@@ -129,7 +130,7 @@ inline double center_peak_profile_01(double s, double end_ratio, double power)
 {
     const double endr = std::max(0.0, std::min(1.0, end_ratio));
     const double p = std::max(1e-12, power);
-    return endr + (1.0 - endr) * std::pow(std::sin(M_PI * s), p);
+    return endr + (1.0 - endr) * std::pow(std::sin(std::numbers::pi * s), p);
 }
 
 struct StripSegment {
